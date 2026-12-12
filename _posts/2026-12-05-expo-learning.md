@@ -19,13 +19,13 @@ In this section, I set up my new Expo app by running the initialization command.
 To create a new Expo project, we run the following command, which creates a new React Native app.
 
 ```bash
-npx create-expo-app@latest my-transports
+npx create-expo-app@latest i-was-here
 ```
 
-`my-transports` is the name that I gave to my new application. I intend it to be a simple notes application where I can write random thoughts, words, or pendings. Now, I just have to navigate to the new folder that was created with the previous command.
+`i-was-here` is the name that I gave to my new application. I intend it to be a simple notes application where I can write random thoughts, words, or pendings. Now, I just have to navigate to the new folder that was created with the previous command.
 
 ```bash
-cd my-transports
+cd i-was-here
 ```
 
 It's important to mention that the initialization command created an Expo project with the **default template**, which has essential boilerplate code and libraries needed to build our app, including Expo Router and Expo UI. This template also allows us to test the application with **Expo Go** in a device.
