@@ -288,3 +288,214 @@ export default function RootLayout() {
 We removed the two `Stack.Screen` components and left only one that points to the new `(tabs)` folder.
 
 In summary, the top-level navigation `Stack` navigation will only affect the **Not Found** screen, while the main screens of our app will function with the `Tabs` navigation.
+
+# Creating a screen
+
+In my application, the Home screen is intended to allow the user see their recently visited places or register a new one. I built the interface creating three button components, using the **Expo UI native buttons**.
+
+We can import the native button components from each corresponding library. For example, the following are the imports used when creating a native Android button:
+
+```ts
+import {
+  Host,
+  Button as ComposeButton,
+  TextButton,
+  Icon,
+  Row,
+  Text,
+} from "@expo/ui/jetpack-compose";
+```
+
+**Jetpack Compose** is a component library from Expo UI.
+
+## Native Android button
+
+For the Android operating system, we build our button by creating a `button.android.tsx` file in the `src/components` directory.
+
+```ts
+import { StyleSheet, View } from "react-native";
+import {
+  Host,
+  Button as ComposeButton,
+  TextButton,
+  Icon,
+  Row,
+  Text,
+} from "@expo/ui/jetpack-compose";
+
+type Props = {
+  label: string;
+  theme?: "primary";
+  children: React.ReactNode;
+  onPress?: () => void;
+};
+
+export default function Button({ label, theme, onPress }: Props) {
+  if (theme === "primary") {
+    return (
+      <View style={styles.buttonContainer}>
+        <Host matchContents>
+          <ComposeButton
+            onClick={onPress}
+            colors={{ containerColor: "#0284c7", contentColor: "#fff" }}
+          >
+            <Row
+              verticalAlignment="center"
+              horizontalArrangement={{ spacedBy: 8 }}
+            >
+              <Icon
+                source={require("@expo/material-symbols/image.xml")}
+                size={18}
+                tint="#fff"
+              />
+              <Text color="#fff">{label}</Text>
+            </Row>
+          </ComposeButton>
+        </Host>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.buttonContainer}>
+      <Host matchContents>
+        <TextButton onClick={onPress} colors={{ contentColor: "#fff" }}>
+          <Text color="#fff">{label}</Text>
+        </TextButton>
+      </Host>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  buttonContainer: {
+    width: 320,
+    height: 68,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
+```
+
+We're wrapping the button within the `Host` component, which is a bridge between Expo UI and React Native.
+
+## Native iOS button
+
+A native iOS button is set up in a similar way to a native Android button, with the difference that we must use **modifiers**, which allow us to modify the appearance of the component.
+
+This file will be named `button.ios.tsx`
+
+```ts
+import { StyleSheet, View } from "react-native";
+import { Host, Button as SwiftUIButton } from "@expo/ui/swift-ui";
+import {
+  buttonStyle,
+  controlSize,
+  foregroundStyle,
+  frame,
+  tint,
+} from "@expo/ui/swift-ui/modifiers";
+
+type ButtonProps = {
+  label: string;
+  theme?: "primary";
+  onPress?: () => void;
+};
+
+export default function Button(props: ButtonProps) {
+  if (props.theme === "primary") {
+    return (
+      <View style={styles.buttonContainer}>
+        <Host matchContents>
+          <SwiftUIButton
+            label={props.label}
+            systemImage="photo"
+            onPress={props.onPress}
+            modifiers={[
+              buttonStyle("borderedProminent"),
+              controlSize("large"),
+              tint("#0284c7"),
+              foregroundStyle("#fff"),
+              frame({ width: Infinity }),
+            ]}
+          />
+        </Host>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.buttonContainer}>
+      <Host matchContents>
+        <SwiftUIButton
+          label={props.label}
+          onPress={props.onPress}
+          modifiers={[
+            buttonStyle("borderedProminent"),
+            controlSize("large"),
+            tint("#0284c7"),
+            foregroundStyle("#fff"),
+          ]}
+        />
+      </Host>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  buttonContainer: {
+    width: "100%",
+    alignItems: "flex-start",
+    justifyContent: "center",
+  },
+});
+```
+
+## Web button
+
+The web button will remain as a normal button, but with the same props as the other two button types. It's worth noticing that we're using `Pressable`, the recommended component to create buttons.
+
+```ts
+import React from "react";
+import { Pressable, Text, StyleSheet } from "react-native";
+
+type ButtonProps = {
+  onPress: () => void;
+  children?: React.ReactNode;
+  theme?: "primary";
+  label: string;
+};
+
+export default function Button(props: ButtonProps) {
+  return (
+    <Pressable style={styles.button} onPress={props.onPress}>
+      {props.children}
+      <Text style={styles.text}>{props.label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    backgroundColor: "#0284c7",
+    borderRadius: 999,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 8,
+  },
+  text: {
+    color: "white",
+    fontSize: 15,
+    textAlign: "center",
+    fontWeight: 600,
+  },
+});
+```
+
+## Calling the buttons
+
+The naming convention for the button files allows Metro to use the proper one according to the device's platform, when we import the file `@/components/button` in the desired screen or component.
