@@ -49,3 +49,5 @@ To achieve this, I set the following folder layout:
 ```
 
 This way, the main navigation (after the Welcome page) is set up in a **Tab navigation**, with an underlying **Stack navigation** for internal screens of each Tab screen.
+
+# Backend
