@@ -217,4 +217,4 @@ The `supabase db pull <name> --remote` commands writes the current database sche
 
 ## Writing RLS policies
 
-**Row Level Security** policies allows us to determine the level of access that the tables in our database have. I learned that they are a crucial aspect of an app or system's overall security, since they strictly define **who** can do **what** through SQL queries with the database data.
+**Row Level Security** (RLS) policies are rules that allow us to determine the level of access that the tables in our database have. I learned that they are a crucial aspect of an app or system's overall security, since they strictly define **who** can do **what** through SQL queries with the database data.
