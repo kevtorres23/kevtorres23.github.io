@@ -206,3 +206,15 @@ A user's purchase order.
 | `country`     | `text`        |                  |
 | `name`        | `text`        |                  |
 | `phone`       | `text`        |                  |
+
+## Migrations and RLS Policies
+
+A migration is a file containing code that can be used to perform a specific action in a database. It records a **step of change in a database**. This way, several migration files allow us to rebuild our database structure in chronological order, since their naming convention includes a timestamp, such as: `20261228193500_add_rls_policies.sql`.
+
+The files' timestamp is read by the database engine when the rebuild command is executed, so that the migration files are executed chronologically.
+
+The `supabase db pull <name> --remote` commands writes the current database schema into a file. This is the first command I ran in my terminal, to initalize my migrations folder with an `initial_schema.sql` file.
+
+## Writing RLS policies
+
+**Row Level Security** policies allows us to determine the level of access that the tables in our database have. I learned that they are a crucial aspect of an app or system's overall security, since they strictly define **who** can do **what** through SQL queries with the database data.
