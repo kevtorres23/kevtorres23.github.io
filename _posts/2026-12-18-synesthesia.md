@@ -218,3 +218,111 @@ The `supabase db pull <name> --remote` commands writes the current database sche
 ## Writing RLS policies
 
 **Row Level Security** (RLS) policies are rules that allow us to determine the level of access that the tables in our database have. I learned that they are a crucial aspect of an app or system's overall security, since they strictly define **who** can do **what** through SQL queries with the database data.
+
+### Policies for catalog tables
+
+The catalog tables in my database contain data that can be safely read anonymously. The following is the SQL file I wrote for their RLS policies:
+
+```postgresql
+GRANT
+SELECT
+    ON public.album TO anon,
+    authenticated;
+
+GRANT
+SELECT
+    ON public.track TO anon,
+    authenticated;
+
+GRANT
+SELECT
+    ON public.style TO anon,
+    authenticated;
+
+GRANT
+SELECT
+    ON public.album_style TO anon,
+    authenticated;
+
+CREATE POLICY "Anyone can view albums" ON public.album FOR
+SELECT
+    TO anon,
+    authenticated USING (true);
+
+CREATE POLICY "Anyone can view tracks" ON public.track FOR
+SELECT
+    TO anon,
+    authenticated USING (true);
+
+CREATE POLICY "Anyone can view styles" ON public.style FOR
+SELECT
+    TO anon,
+    authenticated USING (true);
+
+CREATE POLICY "Anyone can view album styles" ON public.album_style FOR
+SELECT
+    TO anon,
+    authenticated USING (true);
+```
+
+In summary, these policies enable the `albums`, `tracks`, `styles` and `album_styles` tables to be read by both anonymous and authenticated users, since they show essential data of the Synesthesia app.
+
+**Note:** it's important to notice that we start by declaring the GRANT statements.
+
+### Policies for private tables
+
+Private tables contain sensitive data that only authenticated users should be able to see. For example, only a user can see their **own** shipping addresses.
+
+The following code is the RLS policy file for the `shipping_address` table.
+
+```pgsql
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.shipping_address
+    TO authenticated;
+
+CREATE POLICY "Users can view their own addresses" ON
+    public.shipping_address
+FOR SELECT TO authenticated
+USING (user_id = (SELECT auth.uid()));
+
+-- UPDATE queries use both 'USING' and 'WITH CHECK' statements so that it applies
+-- to both current and new rows.
+CREATE POLICY "Users can update their own addresses" ON
+    public.shipping_address
+FOR UPDATE TO authenticated
+USING (user_id = (SELECT auth.uid()))
+WITH CHECK (user_id = (SELECT auth.uid()));
+
+-- WITH CHECK is for INSERT queries, since USING filters row that already exist.
+CREATE POLICY "Users can create their own addresses" ON
+    public.shipping_address
+FOR INSERT TO authenticated
+WITH CHECK (user_id = (SELECT auth.uid()));
+
+CREATE POLICY "Users can delete their own addresses" ON
+    public.shipping_address
+FOR DELETE TO authenticated
+USING (user_id = (SELECT auth.uid()));
+```
+
+The `WITH CHECK` statement is especially used is for `INSERT` queries, because it is applied to the new row (the one that the `INSERT` statement created).
+
+Additionally, is a best practice to use both `UPDATE` and `WITH CHECK` queries so that it applies to both the pre- and post-edit row.
+
+## Useful Supabase CLI commands
+
+I'd like to write down the commands that I'll be using frequently so that I can learn them better:
+
+- `supabase link`: Links a hosted database so that the `--remote` flag know what database it should point at. I only need to run it once per computer.
+- `supabase db reset`: Deletes all the data of a database and then rebuilds its structure by executing the migration files chronologically.
+- `supabase db push`: Applies pending migrations to the local database. Use the `--remote` flag to apply it to the hosted database.
+- `supabase migration list`: Shows the repo's migrations files next to the ones that have been applied to the local database. Use the `--remote` flag to list the hosted database ones.
+
+The workflow I'm following is the next one:
+
+1. `migration new`, then write the SQL
+2. `db reset` to test it locally
+3. Commit the file
+4. `db push --remote --dry-run`, then `db push --remote`
+5. `migration list --remote` to confirm
+
+It's worth mentioning that the `--dry-run` file shows the migrations that will be applied, without applying them.
