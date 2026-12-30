@@ -48,6 +48,12 @@ I designed the app's UI design in Figma. It has a Tailwind's rose color palette 
 
 The app's logo is a letter "S" that is placed over a smaller circle. I used a mask to create the illusion that the letter and the circle are a single component. Two smaller shapes are formed with the white space of the logo.
 
+## Consuming the Supabase Client
+
+The **Supabase Client** refers to an API that allows the client to fetch data from the Supabase database. It can be installed through the following command:
+
+`npm install @supabase/supabase-js`
+
 # Backend
 
 I built the app's backend with Supabase. I chose this technology because I find it very straightforward and easy to use when building a backend architecture. In the following sections, I describe in more detail the technical decisions and procedures.
@@ -326,3 +332,29 @@ The workflow I'm following is the next one:
 5. `migration list --remote` to confirm
 
 It's worth mentioning that the `--dry-run` file shows the migrations that will be applied, without applying them.
+
+**Note:** any change that needs to be done to the database must be specified in a new migration file. I tried to edit a past migration, but then I learned that those migrations have already been applied, so the change wouldn't have any effect.
+
+## Type generation
+
+Since I'm building the application with TypeScript, I'll need the exact types of the table columns, to fetch data and perform queries correctly. I can do so with the following commands:
+
+**From the repo root:**
+
+```
+npx supabase gen types typescript | Out-File -Encoding utf8 frontend/src/utils/database.types.ts
+```
+
+Windows' Powershell uses UTF-16 by default, but the initial commited file `database.types.ts` uses UTF-8, making it non-readable. That's why I'm specifying to encode it in a UTF-8 format.
+
+Alternatively, I can use a shorter, more straightforward command by declaring it in the `package.json` file:
+
+```
+"scripts": {
+  "gen:types": "supabase gen types typescript > frontend/src/utils/database.types.ts"
+}
+```
+
+## Expo SQLite
+
+Expo SQLite is a package that I'm using as an alternative to web-based local storage. In the application, it allows me to save the Zustand state of the cart in a persistent `Storage`, a module that replaces React Native's `Async Storage`.
